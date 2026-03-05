@@ -1,0 +1,624 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Tech Nexus | By V-FACTOR</title>
+    
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/gsap.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.2/ScrollTrigger.min.js"></script>
+    <script src="https://unpkg.com/@studio-freight/lenis@1.0.39/dist/lenis.min.js"></script>
+
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Space+Grotesk:wght@300;500;700&family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Syne:wght@400;700;800&family=Inter:wght@300;400;600&display=swap" rel="stylesheet">
+
+    <style>
+        /* --- DYNAMIC THEME ENGINE --- */
+        :root {
+            /* Base Default (Dark Mode) Neumorphic Variables */
+            --bg-color: #0b0c10;
+            --text-main: #ffffff;
+            --text-muted: #8b8d98;
+            --shadow-dark: rgba(0, 0, 0, 0.8);
+            --shadow-light: rgba(255, 255, 255, 0.05);
+            --accent-1: #00ffcc;
+            --accent-2: #8a2be2;
+            --glass-bg: rgba(19, 20, 23, 0.6);
+            --glass-border: rgba(255, 255, 255, 0.08);
+            --spotlight: rgba(0, 255, 204, 0.08);
+        }
+
+        /* LIGHT MODE - Mesmerizing & Vibrant Section Themes */
+        body.light-mode {
+            --shadow-dark: rgba(163, 177, 198, 0.6);
+            --shadow-light: rgba(255, 255, 255, 0.8);
+            --accent-1: #00b894; 
+            --accent-2: #6c5ce7; 
+            --glass-bg: rgba(255, 255, 255, 0.6);
+            --glass-border: rgba(0, 0, 0, 0.05);
+            --spotlight: rgba(0, 184, 148, 0.15); 
+        }
+
+        body.light-mode[data-section="home"] { --bg-color: #e3f2fd; --text-main: #c2185b; --text-muted: #880e4f; }
+        body.light-mode[data-section="journey"] { --bg-color: #e8f5e9; --text-main: #1b5e20; --text-muted: #33691e; }
+        body.light-mode[data-section="showcase"] { --bg-color: #f3e5f5; --text-main: #4a148c; --text-muted: #6a1b9a; }
+        body.light-mode[data-section="arcade"] { --bg-color: #fff3e0; --text-main: #e65100; --text-muted: #ef6c00; }
+        body.light-mode[data-section="contact"] { --bg-color: #ffffff; --text-main: #263238; --text-muted: #546e7a; }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body, html {
+            width: 100%; background-color: var(--bg-color); color: var(--text-main); 
+            overflow-x: hidden; transition: background-color 1s ease, color 0.5s ease;
+        }
+
+        /* --- GLOBAL 3D CANVAS --- */
+        #webgl-canvas {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: 0; pointer-events: none; transition: opacity 0.8s ease;
+        }
+
+        /* --- TOP RIGHT NAVIGATION & TOGGLE --- */
+        nav {
+            position: fixed; top: 30px; right: 40px; z-index: 1000;
+            display: flex; align-items: center; gap: 15px;
+        }
+        .nav-bar {
+            display: flex; gap: 25px; background: var(--glass-bg); backdrop-filter: blur(15px); -webkit-backdrop-filter: blur(15px);
+            padding: 12px 30px; border-radius: 40px; border: 1px solid var(--glass-border);
+            box-shadow: 5px 5px 15px var(--shadow-dark), -5px -5px 15px var(--shadow-light);
+        }
+        .nav-icon {
+            position: relative; width: 22px; height: 22px; fill: var(--text-muted); cursor: pointer; transition: all 0.3s ease;
+        }
+        .nav-icon:hover { fill: var(--accent-1); transform: scale(1.1); }
+        
+        .nav-tooltip {
+            position: absolute; top: 40px; left: 50%; transform: translateX(-50%);
+            background: var(--text-main); color: var(--bg-color); font-family: 'Space Grotesk', sans-serif; font-size: 0.75rem; font-weight: 700;
+            padding: 5px 10px; border-radius: 8px; opacity: 0; pointer-events: none; transition: all 0.3s ease; white-space: nowrap;
+        }
+        .nav-icon:hover .nav-tooltip { opacity: 1; top: 35px; }
+
+        .theme-toggle {
+            width: 48px; height: 48px; border-radius: 50%; background: var(--bg-color);
+            display: flex; justify-content: center; align-items: center; cursor: pointer;
+            box-shadow: 5px 5px 10px var(--shadow-dark), -5px -5px 10px var(--shadow-light);
+            border: 1px solid var(--glass-border); outline: none; transition: all 0.3s ease;
+        }
+        .theme-toggle:active { box-shadow: inset 5px 5px 10px var(--shadow-dark), inset -5px -5px 10px var(--shadow-light); }
+        .theme-toggle svg { width: 20px; height: 20px; fill: var(--accent-1); }
+
+        /* --- LOGO --- */
+        .brand-logo {
+            position: fixed; top: 35px; left: 40px; z-index: 1000;
+            font-family: 'Orbitron', sans-serif; font-weight: 900; font-size: 1.5rem; letter-spacing: 2px;
+            color: #ffffff; /* Stays white */
+        }
+        body.light-mode .brand-logo { color: #131417; }
+        .brand-logo span { color: var(--accent-1); }
+
+        /* --- GRID SYSTEM --- */
+        .grid-container {
+            display: grid; grid-template-columns: repeat(12, 1fr); gap: 30px; width: 100%; max-width: 1200px; margin: 0 auto;
+        }
+        .col-span-8 { grid-column: span 8; }
+        .col-span-4 { grid-column: span 4; }
+        .col-span-6 { grid-column: span 6; }
+
+        /* --- NEUMORPHIC PANELS & SPOTLIGHT --- */
+        .neu-panel {
+            background: var(--bg-color); border-radius: 24px;
+            box-shadow: 10px 10px 20px var(--shadow-dark), -10px -10px 20px var(--shadow-light);
+            padding: 40px; transition: transform 0.4s ease, box-shadow 0.4s ease;
+            position: relative; overflow: hidden; border: 1px solid var(--glass-border);
+        }
+        body.light-mode .neu-panel { background: var(--glass-bg); backdrop-filter: blur(15px); }
+        
+        .neu-inset {
+            background: var(--bg-color); border-radius: 50%;
+            box-shadow: inset 6px 6px 12px var(--shadow-dark), inset -6px -6px 12px var(--shadow-light);
+            display: flex; justify-content: center; align-items: center; border: 1px solid var(--glass-border);
+        }
+        body.light-mode .neu-inset { background: transparent; }
+        
+        .spotlight-card::before {
+            content: ""; position: absolute; top: 0; left: 0; width: 100%; height: 100%;
+            background: radial-gradient(400px circle at var(--mouse-x) var(--mouse-y), var(--spotlight), transparent 40%);
+            z-index: -1; pointer-events: none; opacity: 0; transition: opacity 0.3s;
+        }
+        .spotlight-card:hover { transform: translateY(-10px); }
+        .spotlight-card:hover::before { opacity: 1; }
+
+        /* --- SECTIONS --- */
+        .section {
+            position: relative; width: 100vw; min-height: 100vh; z-index: 10;
+            display: flex; flex-direction: column; justify-content: center; padding: 5% 10%;
+        }
+
+        /* 1. HERO */
+        .hero { align-items: center; text-align: center; font-family: 'Orbitron', sans-serif; }
+        .hero .massive-bg-text {
+            position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%);
+            font-weight: 900; font-size: clamp(4rem, 12vw, 10rem);
+            color: rgba(255,255,255,0.03); 
+            white-space: nowrap; pointer-events: none; z-index: -1;
+        }
+        body.light-mode .hero .massive-bg-text { color: rgba(0,0,0,0.03); }
+        .hero .hero-subtitle {
+            font-family: 'Space Grotesk', sans-serif; font-size: clamp(1rem, 2vw, 1.5rem); letter-spacing: 8px; color: var(--accent-1);
+            margin-top: 350px; text-transform: uppercase; z-index: 2; font-weight: 700;
+        }
+        .floating-svg { position: absolute; pointer-events: none; opacity: 0.5; z-index: 1; transition: stroke 0.5s, fill 0.5s; }
+        .svg-1 { top: 25%; left: 20%; width: 60px; fill: none; stroke: var(--accent-1); stroke-width: 2; }
+        .svg-2 { bottom: 30%; right: 20%; width: 80px; fill: var(--accent-2); }
+
+        /* 2. JOURNEY */
+        .nature-env { font-family: 'Playfair Display', serif; position: relative; overflow: hidden; display: flex; align-items: center; justify-content: center; }
+        .parallax-layer { position: absolute; pointer-events: none; width: 100%; object-fit: cover; }
+        .nature-card {
+            background: rgba(20, 30, 20, 0.4); backdrop-filter: blur(15px); border: 1px solid rgba(255,255,255,0.1);
+            padding: 50px; border-radius: 20px; text-align: center; max-width: 600px; z-index: 5;
+        }
+        .nature-card h2 { font-size: 3rem; color: #a8ffb2; margin-bottom: 20px; font-style: italic; transition: color 0.5s; }
+        body.light-mode .nature-card h2 { color: #1b5e20; }
+        .nature-card p { font-family: 'Inter', sans-serif; line-height: 1.8; color: #e0e0e0; transition: color 0.5s;}
+        body.light-mode .nature-card p { color: #33691e; }
+
+        /* 3. SHOWCASE */
+        .showcase-env { font-family: 'Syne', sans-serif; }
+        .showcase-env h2 { font-size: 4rem; text-align: center; margin-bottom: 50px; font-weight: 800; background: linear-gradient(90deg, var(--accent-1), var(--accent-2)); -webkit-background-clip: text; -webkit-text-fill-color: transparent;}
+        .article-card h3 { font-size: 1.8rem; margin-bottom: 10px; color: var(--text-main); }
+        .article-card p { color: var(--text-muted); font-family: 'Inter', sans-serif; line-height: 1.6; }
+
+        /* 4. ARCADE */
+        .arcade-env { font-family: 'Space Grotesk', sans-serif; align-items: center; text-align: center; }
+        .arcade-env h2 { font-size: 4.5rem; color: var(--text-main); margin-bottom: 40px; font-weight: 900; letter-spacing: -2px;}
+
+        /* 5. TERMINAL & MODAL */
+        .terminal-env { font-family: 'Orbitron', sans-serif; align-items: center; }
+        .terminal-env h2 { color: var(--text-main); font-size: 3rem; margin-bottom: 40px; }
+
+        .liquid-btn {
+            position: relative; cursor: pointer; outline: none; width: 350px; height: 120px;
+            border-radius: 999px; border: 1px solid var(--glass-border);
+            background: linear-gradient(135deg, rgba(255,255,255,0.1) 0%, rgba(255,255,255,0.02) 100%);
+            backdrop-filter: url(#glass-filter); transition: all 0.4s ease;
+            display: flex; justify-content: center; align-items: center; margin: 0 auto;
+            box-shadow: 10px 10px 30px var(--shadow-dark), -10px -10px 30px var(--shadow-light);
+        }
+        .liquid-btn span { color: var(--text-main); font-size: 1.5rem; font-weight: 900; letter-spacing: 0.1em; text-transform: uppercase;}
+        .liquid-btn:hover { transform: scale(1.05); border-color: var(--accent-1); }
+        .liquid-btn:active { box-shadow: inset 10px 10px 30px var(--shadow-dark), inset -10px -10px 30px var(--shadow-light); transform: scale(0.95); }
+
+        /* --- CONTACT BACKEND MODAL --- */
+        #modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+            background: rgba(5, 5, 10, 0.85); backdrop-filter: blur(20px); -webkit-backdrop-filter: blur(20px);
+            z-index: 100000; display: none; justify-content: center; align-items: center;
+            opacity: 0; transition: opacity 0.4s ease; font-family: 'Space Grotesk', sans-serif;
+        }
+        .modal-box {
+            background: var(--bg-color); border: 1px solid var(--glass-border);
+            border-radius: 24px; width: 90%; max-width: 600px; padding: 50px;
+            position: relative; transform: translateY(30px); transition: transform 0.4s ease;
+            box-shadow: 0 20px 50px rgba(0,0,0,0.8);
+        }
+        body.light-mode .modal-box { background: rgba(255,255,255,0.9); }
+        .modal-close {
+            position: absolute; top: 20px; right: 30px; font-size: 2.5rem;
+            cursor: pointer; color: var(--text-muted); transition: color 0.3s; line-height: 1;
+        }
+        .modal-close:hover { color: var(--accent-1); }
+        
+        .v-input {
+            width: 100%; background: rgba(0,0,0,0.2); border: 1px solid var(--glass-border);
+            padding: 15px 20px; color: var(--text-main); border-radius: 12px;
+            margin-bottom: 20px; font-family: 'Inter', sans-serif; font-size: 1rem; transition: border-color 0.3s;
+        }
+        body.light-mode .v-input { background: rgba(255,255,255,0.5); color: #000; }
+        .v-input:focus { outline: none; border-color: var(--accent-1); }
+        
+        .v-submit {
+            background: var(--text-main); color: var(--bg-color); border: none;
+            padding: 15px 40px; border-radius: 30px; font-family: 'Orbitron', sans-serif;
+            font-weight: 700; cursor: pointer; transition: all 0.3s; width: 100%;
+            text-transform: uppercase; letter-spacing: 2px; margin-top: 10px;
+        }
+        .v-submit:hover { background: var(--accent-1); color: #000; box-shadow: 0 0 20px rgba(0, 255, 204, 0.4); }
+
+        @media (max-width: 900px) {
+            .side-nav { bottom: 20px; top: auto; left: 50%; transform: translateX(-50%); flex-direction: row; padding: 15px 20px; width: 90%; justify-content: space-around; }
+            .nav-tooltip { display: none; }
+            .hero-title, .hero .massive-bg-text { font-size: 3rem; }
+            .col-span-6, .col-span-8, .col-span-4 { grid-column: span 12; }
+            .section { padding: 15% 5%; }
+        }
+    </style>
+</head>
+<body data-section="home">
+
+    <svg style="position: absolute; width: 0; height: 0; pointer-events: none;">
+        <filter id="glass-filter" x="-50%" y="-50%" width="200%" height="200%" primitiveUnits="objectBoundingBox">
+            <feImage href="https://essykings.github.io/JavaScript/map.png" result="map"/>
+            <feGaussianBlur in="SourceGraphic" stdDeviation="0.01" result="blur" />
+            <feDisplacementMap in="blur" in2="map" scale="0.05" xChannelSelector="R" yChannelSelector="G"></feDisplacementMap>
+        </filter>
+    </svg>
+
+    <canvas id="webgl-canvas"></canvas>
+
+    <div class="brand-logo">TECH<span>NEXUS</span></div>
+
+    <nav>
+        <div class="nav-bar">
+            <svg class="nav-icon" onclick="document.getElementById('home').scrollIntoView({behavior: 'smooth'})" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/><span class="nav-tooltip">HOME</span></svg>
+            <svg class="nav-icon" onclick="document.getElementById('journey').scrollIntoView({behavior: 'smooth'})" viewBox="0 0 24 24"><path d="M12 12c2.2 0 4-1.8 4-4s-1.8-4-4-4-4 1.8-4 4 1.8 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/><span class="nav-tooltip">JOURNEY</span></svg>
+            <svg class="nav-icon" onclick="document.getElementById('showcase').scrollIntoView({behavior: 'smooth'})" viewBox="0 0 24 24"><path d="M4 4h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 10h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4zM4 16h4v4H4zm6 0h4v4h-4zm6 0h4v4h-4z"/><span class="nav-tooltip">SHOWCASE</span></svg>
+            <svg class="nav-icon" onclick="document.getElementById('arcade').scrollIntoView({behavior: 'smooth'})" viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-3c-.83 0-1.5-.67-1.5-1.5S17.67 8 18.5 8s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/><span class="nav-tooltip">PLAYGROUND</span></svg>
+        </div>
+        <button class="theme-toggle" id="theme-btn">
+            <svg id="theme-icon" viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9c0-.46-.04-.92-.1-1.36-.98 1.37-2.58 2.26-4.4 2.26-2.98 0-5.4-2.42-5.4-5.4 0-1.81.89-3.42 2.26-4.4-.44-.06-.9-.1-1.36-.1z"/></svg>
+        </button>
+    </nav>
+
+    <div id="scroll-wrapper">
+        
+        <section class="section hero" id="home">
+            <div class="massive-bg-text parallax-obj" data-speed="1.5" id="hero-text">TECH NEXUS</div>
+            
+            <svg class="floating-svg svg-1 parallax-obj" data-speed="-2" viewBox="0 0 100 100">
+                <circle cx="50" cy="50" r="40" stroke-dasharray="10 10"/>
+                <circle cx="50" cy="50" r="10" fill="currentColor"/>
+            </svg>
+            <svg class="floating-svg svg-2 parallax-obj" data-speed="3" viewBox="0 0 100 100">
+                <rect x="25" y="25" width="50" height="50" transform="rotate(45 50 50)"/>
+            </svg>
+
+            <div class="hero-subtitle">Empowering The V-Factor</div>
+        </section>
+
+        <section class="section nature-env" id="journey" style="padding: 0;">
+            <img src="./images/base.png" class="parallax-layer nature-bg" style="top:0;">
+            <img src="./images/tree.png" class="parallax-layer p-trees" style="bottom: 10%;">
+            <img src="./images/water.png" class="parallax-layer p-water" style="bottom: 0;">
+            <img src="./images/Left Bird.png" class="parallax-layer p-bird1" style="width: 150px; top: 20%; left: 10%;">
+            <img src="./images/Right Bird.png" class="parallax-layer p-bird2" style="width: 100px; top: 15%; right: 20%;">
+            <img src="./images/Boat.png" class="parallax-layer p-boat" style="width: 200px; bottom: 15%; left: 40%;">
+
+            <div class="nature-card p-card">
+                <h2>The Origin</h2>
+                <p>Engineered by <strong>Vinay Karalkar</strong>. Rooted in Mathematics & Statistics, branching out into organic, fluid code. I build digital ecosystems that breathe.</p>
+            </div>
+        </section>
+
+        <section class="section showcase-env" id="showcase">
+            <h2>Knowledge Grid</h2>
+            <div class="bento-grid">
+                <div class="article-card neu-panel spotlight-card" style="cursor: pointer;">
+                    <div class="neu-inset" style="width: 60px; height: 60px; margin-bottom: 20px;">
+                        <svg width="24" height="24" fill="var(--accent-1)" viewBox="0 0 24 24"><path d="M9.4 16.6L4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4zm5.2 0l4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4z"/></svg>
+                    </div>
+                    <h3 style="font-family: 'Syne'; font-weight: 700;">Generative Code</h3>
+                    <p>Exploring the procedural generation of bioluminescent structures using advanced mathematical modeling and algorithmic design.</p>
+                </div>
+                
+                <div class="article-card neu-panel spotlight-card" style="cursor: pointer;">
+                    <div class="neu-inset" style="width: 60px; height: 60px; margin-bottom: 20px;">
+                        <svg width="24" height="24" fill="var(--accent-2)" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-1 17.93c-3.95-.49-7-3.85-7-7.93 0-.62.08-1.21.21-1.79L9 15v1c0 1.1.9 2 2 2v1.93zm6.9-2.54c-.26-.81-1-1.39-1.9-1.39h-1v-3c0-.55-.45-1-1-1H8v-2h2c.55 0 1-.45 1-1V7h2c1.1 0 2-.9 2-2v-.41c2.93 1.19 5 4.06 5 7.41 0 2.08-.8 3.97-2.1 5.39z"/></svg>
+                    </div>
+                    <h3 style="font-family: 'Syne'; font-weight: 700;">The Nexus Architecture</h3>
+                    <p>How we utilize AI and intelligent prompt engineering to streamline virtual assistant interactions and data processing workflows.</p>
+                </div>
+            </div>
+        </section>
+
+        <section class="section arcade-env" id="arcade">
+            <h2>PLAYGROUND</h2>
+            
+            <div class="neu-panel spotlight-card" id="arcade-card" style="max-width: 600px; margin: 0 auto; opacity: 0;">
+                <div class="neu-inset" style="width: 100px; height: 100px; margin: 0 auto 30px auto; overflow: hidden; padding: 10px;">
+                     <svg width="60" height="60" fill="var(--accent-1)" viewBox="0 0 24 24"><path d="M21 6H3c-1.1 0-2 .9-2 2v8c0 1.1.9 2 2 2h18c1.1 0 2-.9 2-2V8c0-1.1-.9-2-2-2zm-10 7H8v3H6v-3H3v-2h3V8h2v3h3v2zm4.5 2c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5zm3-3c-.83 0-1.5-.67-1.5-1.5S17.67 8 18.5 8s1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/></svg>
+                </div>
+                <h3 style="color: var(--text-main); font-size: 2.5rem; margin-bottom: 15px; font-family: 'Syne'; font-weight: 800;">Eco Memory</h3>
+                <p style="color: var(--text-muted); line-height: 1.6; margin-bottom: 30px; font-family: 'Inter';">Applying mathematical logic to interactive entertainment. Test your reflexes and cognitive recall.</p>
+                <a href="https://technexus-tech.github.io/eco-memory/" target="_blank" style="text-decoration: none;">
+                    <div class="neu-panel" style="background: transparent; padding: 15px 30px; cursor: pointer; text-transform: uppercase; font-weight: 700; letter-spacing: 2px; color: var(--accent-1); display: inline-block; border-color: rgba(255,255,255,0.1);">
+                        Launch Sequence
+                    </div>
+                </a>
+            </div>
+        </section>
+
+        <section class="section terminal-env" id="contact">
+            <h2>System Ready.</h2>
+            <button class="liquid-btn" onclick="openContactModal()">
+                <span>INITIALIZE CONTACT</span>
+            </button>
+            <div style="margin-top: 60px; display: flex; gap: 40px; font-size: 0.9rem; letter-spacing: 3px; font-family: 'Orbitron'; font-weight: 700;">
+                <a href="https://instagram.com/_the_v_factor_" target="_blank" style="text-decoration: none; color: var(--text-muted); transition: color 0.3s;" onmouseover="this.style.color='var(--accent-1)'" onmouseout="this.style.color='var(--text-muted)'">INSTAGRAM</a>
+                <a href="https://github.com/technexus-tech" target="_blank" style="text-decoration: none; color: var(--text-muted); transition: color 0.3s;" onmouseover="this.style.color='var(--accent-1)'" onmouseout="this.style.color='var(--text-muted)'">GITHUB</a>
+            </div>
+        </section>
+
+    </div>
+
+    <div id="modal-overlay">
+        <div class="modal-box">
+            <span class="modal-close" onclick="closeContactModal()">×</span>
+            <div id="modal-content">
+                <h2 style="font-family: 'Orbitron'; margin-bottom: 10px; font-size: 2.5rem;">Secure Uplink</h2>
+                <p style="color: var(--text-muted); margin-bottom: 30px;">Routing data to System Architect: Vinay Karalkar.</p>
+                
+                <form id="contact-form" onsubmit="submitContactForm(event)">
+                    <input type="hidden" name="access_key" value="6a716d28-6332-4ffa-b059-89870c7cfdc6">
+                    <input type="checkbox" name="botcheck" style="display: none;">
+
+                    <input type="text" name="name" class="v-input" placeholder="Your Designation / Name" required>
+                    <input type="email" name="email" class="v-input" placeholder="Return Address (Email)" required>
+                    <textarea name="message" class="v-input" rows="5" placeholder="Enter Payload (Message)..." required></textarea>
+                    
+                    <button type="submit" id="submit-btn" class="v-submit">Transmit Data</button>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script type="module">
+        const isMobile = window.innerWidth <= 768;
+
+        // --- LENIS SMOOTH SCROLL ---
+        const lenis = new Lenis({ duration: 1.2, smooth: true });
+        function raf(time) { lenis.raf(time); requestAnimationFrame(raf); }
+        requestAnimationFrame(raf);
+        gsap.registerPlugin(ScrollTrigger);
+        lenis.on('scroll', ScrollTrigger.update);
+        gsap.ticker.add((time) => { lenis.raf(time * 1000); });
+
+        // --- BACKEND MODAL LOGIC (Web3Forms) ---
+        const modalOverlay = document.getElementById('modal-overlay');
+        const modalBox = document.querySelector('.modal-box');
+        
+        window.openContactModal = function() {
+            lenis.stop();
+            modalOverlay.style.display = "flex";
+            setTimeout(() => {
+                modalOverlay.style.opacity = "1";
+                modalBox.style.transform = "translateY(0)";
+            }, 10);
+        }
+
+        window.closeContactModal = function() {
+            modalOverlay.style.opacity = "0";
+            modalBox.style.transform = "translateY(30px)";
+            setTimeout(() => {
+                modalOverlay.style.display = "none";
+                lenis.start();
+            }, 400);
+        }
+
+        window.submitContactForm = async function(event) {
+            event.preventDefault(); 
+            const form = event.target; 
+            const btn = document.getElementById('submit-btn');
+            
+            btn.innerText = 'TRANSMITTING...'; 
+            btn.style.backgroundColor = 'var(--accent-2)';
+            
+            const formData = new FormData(form); 
+            const object = Object.fromEntries(formData); 
+            const json = JSON.stringify(object);
+            
+            try {
+                const response = await fetch('https://api.web3forms.com/submit', { 
+                    method: 'POST', 
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' }, 
+                    body: json 
+                });
+                if (response.status === 200) {
+                    btn.innerText = 'DATA SENT ✔'; 
+                    btn.style.backgroundColor = 'var(--accent-1)'; 
+                    btn.style.color = '#000'; 
+                    form.reset();
+                    setTimeout(() => { closeContactModal(); btn.innerText = 'Transmit Data'; }, 2000);
+                } else { 
+                    btn.innerText = 'ERROR. TRY AGAIN.'; btn.style.backgroundColor = '#ff3333'; 
+                }
+            } catch (error) { 
+                btn.innerText = 'NETWORK ERROR.'; btn.style.backgroundColor = '#ff3333'; 
+            }
+        };
+
+        // --- DYNAMIC THEME ENGINE ---
+        const sections = ["home", "journey", "showcase", "arcade", "contact"];
+        sections.forEach(id => {
+            ScrollTrigger.create({
+                trigger: `#${id}`,
+                start: "top center",
+                end: "bottom center",
+                onEnter: () => document.body.setAttribute('data-section', id),
+                onEnterBack: () => document.body.setAttribute('data-section', id)
+            });
+        });
+
+        const themeBtn = document.getElementById('theme-btn');
+        themeBtn.addEventListener('click', () => { document.body.classList.toggle('light-mode'); });
+
+        // --- GLOBAL MOUSE TRACKING & PARALLAX ENGINE ---
+        let mouseX = 0; let mouseY = 0;
+        document.addEventListener('mousemove', (e) => {
+            mouseX = (e.clientX / window.innerWidth) * 2 - 1;
+            mouseY = -(e.clientY / window.innerHeight) * 2 + 1;
+            
+            document.querySelectorAll('.parallax-obj').forEach(obj => {
+                const speed = obj.getAttribute('data-speed');
+                gsap.to(obj, { x: mouseX * 30 * speed, y: -mouseY * 30 * speed, duration: 1, ease: 'power2.out' });
+            });
+
+            document.querySelectorAll('.spotlight-card').forEach(card => {
+                const rect = card.getBoundingClientRect();
+                card.style.setProperty('--mouse-x', `${e.clientX - rect.left}px`);
+                card.style.setProperty('--mouse-y', `${e.clientY - rect.top}px`);
+            });
+        });
+
+        // --- THREE.JS ENGINE ---
+        const canvas = document.getElementById('webgl-canvas');
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(60, window.innerWidth / window.innerHeight, 0.1, 1000);
+        camera.position.z = 5;
+        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true });
+        renderer.setSize(window.innerWidth, window.innerHeight);
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 1.5));
+
+        // 1. THE NEXUS SPHERE 
+        const sphereGroup = new THREE.Group();
+        const coreGeo = new THREE.SphereGeometry(1.0, 64, 64);
+        const coreShaderMaterial = new THREE.ShaderMaterial({
+            uniforms: {
+                u_time: { value: 0.0 },
+                color1: { value: new THREE.Color('#00ffcc') }, 
+                color2: { value: new THREE.Color('#8a2be2') }  
+            },
+            vertexShader: `
+                varying vec2 vUv;
+                varying vec3 vNormal;
+                void main() {
+                    vUv = uv;
+                    vNormal = normalize(normalMatrix * normal);
+                    gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+                }
+            `,
+            fragmentShader: `
+                uniform float u_time;
+                uniform vec3 color1;
+                uniform vec3 color2;
+                varying vec2 vUv;
+                varying vec3 vNormal;
+
+                void main() {
+                    float wave1 = sin(vUv.x * 12.0 + u_time * 1.8);
+                    float wave2 = cos(vUv.y * 12.0 - u_time * 1.5);
+                    
+                    float mixVal = smoothstep(-0.3, 0.3, (wave1 + wave2) / 2.0); 
+                    vec3 baseColor = mix(color1, color2, mixVal);
+                    
+                    float fresnel = pow(clamp(1.0 - dot(vNormal, vec3(0.0, 0.0, 1.0)), 0.0, 1.0), 3.0);
+                    vec3 glowColor = color1 * fresnel * 2.5;
+                    
+                    gl_FragColor = vec4(baseColor + glowColor, 1.0);
+                }
+            `
+        });
+        const innerCore = new THREE.Mesh(coreGeo, coreShaderMaterial);
+
+        const glassGeo = new THREE.IcosahedronGeometry(1.4, 32);
+        const glassMat = new THREE.MeshPhysicalMaterial({
+            color: 0x000000, metalness: 0.8, roughness: 0.1, transmission: 0.9, ior: 1.5, transparent: true, opacity: 0.8
+        });
+        const glassShell = new THREE.Mesh(glassGeo, glassMat);
+
+        const outerGeo = new THREE.IcosahedronGeometry(1.6, 1);
+        const outerMat = new THREE.MeshBasicMaterial({ color: 0x00ffcc, wireframe: true, transparent: true, opacity: 0.5 });
+        const outerShell = new THREE.Mesh(outerGeo, outerMat);
+        
+        sphereGroup.add(innerCore, glassShell, outerShell);
+        scene.add(sphereGroup);
+
+        // 2. MASSIVE DENSE GALAXY
+        const particleCount = isMobile ? 25000 : 75000; 
+        const galGeo = new THREE.BufferGeometry();
+        const positions = new Float32Array(particleCount * 3);
+        const colors = new Float32Array(particleCount * 3);
+        const colIn = new THREE.Color(0x00ffcc);
+        const colOut = new THREE.Color(0x8a2be2); 
+
+        for(let i=0; i<particleCount; i++) {
+            const i3 = i*3;
+            const radius = Math.random() * 8; 
+            const spinAngle = radius * 0.5;
+            const branchAngle = ((i%3)/3) * Math.PI * 2;
+            
+            const rx = (Math.random() - 0.5) * 2;
+            const ry = (Math.random() - 0.5) * 2;
+            const rz = (Math.random() - 0.5) * 2;
+
+            positions[i3] = Math.cos(branchAngle + spinAngle) * radius + rx;
+            positions[i3+1] = ry;
+            positions[i3+2] = Math.sin(branchAngle + spinAngle) * radius + rz;
+
+            const mix = colIn.clone().lerp(colOut, radius/8);
+            colors[i3] = mix.r; colors[i3+1] = mix.g; colors[i3+2] = mix.b;
+        }
+        galGeo.setAttribute('position', new THREE.BufferAttribute(positions, 3));
+        galGeo.setAttribute('color', new THREE.BufferAttribute(colors, 3));
+        const galMat = new THREE.PointsMaterial({ size: 0.02, sizeAttenuation: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexColors: true });
+        const galaxy = new THREE.Points(galGeo, galMat);
+        galaxy.scale.set(0,0,0); 
+        scene.add(galaxy);
+
+        const clock = new THREE.Clock();
+        function animate() {
+            const elTime = clock.getElapsedTime();
+            
+            coreShaderMaterial.uniforms.u_time.value = elTime;
+            innerCore.rotation.y = elTime * 0.2;
+
+            let targetRotX = mouseY * Math.PI * 0.4;
+            let targetRotY = mouseX * Math.PI * 0.4;
+            
+            outerShell.rotation.x += (targetRotX - outerShell.rotation.x) * 0.1;
+            outerShell.rotation.y += (targetRotY - outerShell.rotation.y) * 0.1;
+            glassShell.rotation.x += (targetRotX * 0.5 - glassShell.rotation.x) * 0.1;
+            glassShell.rotation.y += (targetRotY * 0.5 - glassShell.rotation.y) * 0.1;
+            
+            galaxy.rotation.y = elTime * 0.05;
+
+            const boat = document.querySelector('.p-boat');
+            if(boat) boat.style.transform = `translateY(${Math.sin(elTime * 2) * 10}px)`;
+
+            renderer.render(scene, camera);
+            requestAnimationFrame(animate);
+        }
+        animate();
+
+        // --- GSAP SCROLL 3D TRANSITIONS ---
+        
+        gsap.to("#hero-text", { xPercent: -50, scrollTrigger: { trigger: "#home", start: "top top", end: "bottom top", scrub: 1 }});
+
+        let tl1 = gsap.timeline({ scrollTrigger: { trigger: "#journey", start: "top bottom", end: "top top", scrub: 1 }});
+        tl1.to(canvas, { opacity: 0, duration: 1 }, 0); 
+        
+        gsap.to('.p-trees', { y: -80, scrollTrigger: { trigger: "#journey", start: "top bottom", end: "bottom top", scrub: 1 }});
+        gsap.to('.p-bird1', { x: -150, y: -150, scrollTrigger: { trigger: "#journey", start: "top bottom", end: "bottom top", scrub: 1 }});
+        gsap.to('.p-bird2', { x: 150, y: -100, scrollTrigger: { trigger: "#journey", start: "top bottom", end: "bottom top", scrub: 1 }});
+        gsap.from('.p-card', { y: 100, opacity: 0, scrollTrigger: { trigger: "#journey", start: "top 60%" }});
+
+        let tl2 = gsap.timeline({ scrollTrigger: { trigger: "#showcase", start: "top bottom", end: "center center", scrub: 1 }});
+        tl2.to(canvas, { opacity: 1, duration: 1 }, 0); 
+        tl2.to(sphereGroup.scale, { x: 0, y: 0, z: 0, duration: 1 }, 0); 
+        tl2.to(galaxy.scale, { x: 1, y: 1, z: 1, duration: 1 }, 0); 
+        tl2.to(camera.position, { z: 4, duration: 1 }, 0); 
+
+        gsap.from('.article-card', { 
+            y: 100, rotationX: 45, opacity: 0, stagger: 0.2, 
+            scrollTrigger: { trigger: "#showcase", start: "top 70%" }
+        });
+
+        let tl3 = gsap.timeline({ scrollTrigger: { trigger: "#arcade", start: "top bottom", end: "center center", scrub: 1 }});
+        tl3.to(canvas, { opacity: 0, duration: 1 }, 0); 
+        
+        // FIXED PLAYGROUND VISIBILITY ISSUE
+        gsap.fromTo('#arcade-card', 
+            { scale: 0.8, opacity: 0, rotationX: 20 }, 
+            { scale: 1, opacity: 1, rotationX: 0, duration: 1, scrollTrigger: { trigger: "#arcade", start: "top 75%" } }
+        );
+
+        gsap.from('.liquid-btn', { y: 50, opacity: 0, scrollTrigger: { trigger: "#contact", start: "top 80%" }});
+
+        window.addEventListener('resize', () => {
+            camera.aspect = window.innerWidth / window.innerHeight; camera.updateProjectionMatrix();
+            renderer.setSize(window.innerWidth, window.innerHeight);
+        });
+    </script>
+</body>
+</html>
